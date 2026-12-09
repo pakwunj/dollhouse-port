@@ -7,17 +7,32 @@ import { coverOf } from "../utils/images.js";
    Left: floating polaroids.  Right: numbered index list + category navigation.
    ------------------------------------------------------------------------- */
 
-// Where each polaroid floats (percent of the left area) + its tilt. Cycles if you have more projects.
-// (x,y = top-left corner in % of the area; ordered so even 3–4 projects spread out)
-const SPOTS = [
-  { x: 4, y: 6, r: -4 }, { x: 50, y: 14, r: 3 }, { x: 14, y: 46, r: 4 }, { x: 56, y: 52, r: -3 },
-  { x: 30, y: 74, r: 2 }, { x: 62, y: 80, r: -5 }, { x: 34, y: 30, r: -2 }, { x: 2, y: 78, r: 5 },
-];
+// Auto layout: polaroids are scattered over a loose grid (centre points in % of the area),
+// with a small deterministic jitter + tilt so every category looks hand-placed.
+function layoutFor(n) {
+  const cols = n <= 4 ? 2 : n <= 9 ? 3 : 4;
+  const rows = Math.ceil(n / cols);
+  const jit = (i, k) => Math.sin(i * 12.9898 + k * 78.233) * 43758.5453 % 1; // −1…1
+  return Array.from({ length: n }, (_, i) => {
+    const r = Math.floor(i / cols), c = i % cols;
+    const shift = r % 2 ? 0.18 : -0.06; // stagger rows
+    return {
+      cx: Math.min(88, Math.max(12, ((c + 0.5 + shift) / cols) * 100 + jit(i, 1) * 4)),
+      cy: ((r + 0.5) / rows) * 100 + jit(i, 2) * 4,
+      r: Math.round(jit(i, 3) * 50) / 10, // tilt ±5°
+      w: Math.min(210, 92 / cols) , // card width as % (capped in px below)
+      rows,
+    };
+  });
+}
 const pad = (n) => String(n).padStart(2, "0");
 
 export default function CategoryIndex({ data, category, categories, onSelectCategory, onBack, onOpenProject, onOpenAbout }) {
   const [hoverId, setHoverId] = useState(null);
   const { site } = data;
+  const spots = layoutFor(category.projects.length);
+  const rows = spots[0]?.rows || 1;
+  const canDrag = typeof window !== "undefined" && window.matchMedia?.("(pointer: fine)").matches;
   const catIndex = categories.findIndex((c) => c.id === category.id);
 
   return (
@@ -63,7 +78,7 @@ export default function CategoryIndex({ data, category, categories, onSelectCate
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         {/* ---------- Left: floating polaroids ---------- */}
-        <section className="relative h-[46%] min-h-0 flex-none overflow-hidden lg:h-auto lg:flex-1" aria-label="Project thumbnails">
+        <section className="relative h-[46%] min-h-0 flex-none overflow-y-auto overflow-x-hidden lg:h-auto lg:flex-1" aria-label="Project thumbnails">
           {/* big vertical category title, like the reference layout */}
           <AnimatePresence mode="wait">
             <motion.h2
@@ -79,20 +94,19 @@ export default function CategoryIndex({ data, category, categories, onSelectCate
           </AnimatePresence>
 
           <AnimatePresence mode="wait">
-            <motion.div key={category.id} className="absolute inset-0 lg:left-[11%]" exit={{ opacity: 0, transition: { duration: 0.2 } }}>
+            <motion.div key={category.id} className="relative lg:ml-[11%]" style={{ minHeight: `max(100%, ${rows * 300}px)` }} exit={{ opacity: 0, transition: { duration: 0.2 } }}>
               {category.projects.map((p, i) => {
-                const s = SPOTS[i % SPOTS.length];
+                const s = spots[i];
                 const on = hoverId === p.id;
                 const dim = hoverId && !on;
                 return (
+                  <div key={p.id} className="absolute" style={{ left: `${s.cx}%`, top: `${s.cy}%`, width: `min(${s.w}%, 210px)`, transform: "translate(-50%,-50%)", zIndex: on ? 20 : 1 }}>
                   <motion.figure
-                    key={p.id}
-                    className="absolute m-0 w-[min(32%,17vh)] [--ch:calc(17vh_*_1.25_+_40px)] lg:w-[min(32%,210px)] lg:[--ch:calc(210px_*_1.25_+_40px)] cursor-pointer touch-none"
-                    style={{ left: `${s.x}%`, top: `min(${s.y}%, calc(100% - var(--ch)))`, zIndex: on ? 20 : 1 }}
+                    className={`m-0 w-full cursor-pointer ${canDrag ? "touch-none" : ""}`}
                     initial={{ opacity: 0, y: 40, rotate: s.r * 3 }}
                     animate={{ opacity: dim ? 0.4 : 1, y: 0, rotate: s.r, scale: on ? 1.1 : 1 }}
                     transition={{ delay: on || dim ? 0 : 0.08 * i, type: "spring", stiffness: 220, damping: 20 }}
-                    drag
+                    drag={canDrag}
                     dragMomentum={false}
                     dragElastic={0.2}
                     whileDrag={{ scale: 1.08, zIndex: 30 }}
@@ -116,6 +130,7 @@ export default function CategoryIndex({ data, category, categories, onSelectCate
                       </div>
                     </div>
                   </motion.figure>
+                  </div>
                 );
               })}
             </motion.div>

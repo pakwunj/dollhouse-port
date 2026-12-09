@@ -20,6 +20,8 @@ npm run preview  # preview the build
 
 ## Put in your own content — edit `src/portfolioData.js` only
 
+Currently filled with Pakwun Jindarat's real portfolio (from the PDF). Media sits in `public/media/` (`img/`, `doc/` page images, `video/` compressed mp4 + posters). Videos are short 480p previews with a link to the full original; documents show their first pages with an *Open original* link.
+
 Everything (text, images, project lists, hotspot positions) lives in the
 `PORTFOLIO_DATA` object at the top of that file, with comments explaining each field.
 

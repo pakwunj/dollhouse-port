@@ -26,10 +26,12 @@ export default function ProjectDetail({ category, index, onClose, onGo }) {
   const gallery = galleryOf(project);
   const [shot, setShot] = useState(0);
   const [dir, setDir] = useState(1);
+  const [lb, setLb] = useState(null); // lightbox: { items: [src], i }
   const scroller = useRef(null);
 
   useEffect(() => {
     setShot(0);
+    setLb(null);
     scroller.current?.scrollTo({ top: 0 });
   }, [project.id]);
 
@@ -37,7 +39,12 @@ export default function ProjectDetail({ category, index, onClose, onGo }) {
     setDir(d);
     onGo((index + d + total) % total);
   };
-  useKeys({ Escape: onClose, ArrowRight: () => total > 1 && go(1), ArrowLeft: () => total > 1 && go(-1) });
+  const lbGo = (d) => setLb((l) => l && { ...l, i: (l.i + d + l.items.length) % l.items.length });
+  useKeys({
+    Escape: () => (lb ? setLb(null) : onClose()),
+    ArrowRight: () => (lb ? lbGo(1) : total > 1 && go(1)),
+    ArrowLeft: () => (lb ? lbGo(-1) : total > 1 && go(-1)),
+  });
 
   return (
     <motion.div
@@ -93,7 +100,7 @@ export default function ProjectDetail({ category, index, onClose, onGo }) {
               </dl>
 
               <Section title="Overview"><p className="leading-relaxed">{project.overview}</p></Section>
-              <Section title="Execution">
+              {project.execution?.length > 0 && <Section title="Execution">
                 <ul className="space-y-2">
                   {project.execution.map((e, i) => (
                     <li key={i} className="flex gap-3 leading-relaxed">
@@ -102,8 +109,8 @@ export default function ProjectDetail({ category, index, onClose, onGo }) {
                     </li>
                   ))}
                 </ul>
-              </Section>
-              <Section title="Key Results">
+              </Section>}
+              {project.results?.length > 0 && <Section title="Key Results">
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {project.results.map((r) => (
                     <div key={r.label} className="rounded-xl border border-ink/20 bg-white p-3">
@@ -112,35 +119,87 @@ export default function ProjectDetail({ category, index, onClose, onGo }) {
                     </div>
                   ))}
                 </div>
-              </Section>
+              </Section>}
             </div>
 
-            {/* Media gallery */}
-            <div className="lg:sticky lg:top-0 lg:self-start">
-              <div className="overflow-hidden rounded-xl bg-white p-2 shadow-lg">
-                <motion.img
-                  key={gallery[shot].src}
-                  initial={{ opacity: 0.3 }}
-                  animate={{ opacity: 1 }}
-                  src={gallery[shot].src}
-                  alt={gallery[shot].caption}
-                  className="aspect-[4/3] w-full rounded-lg object-cover"
-                />
-                <p className="px-1 pt-2 text-xs italic text-ink/70">{gallery[shot].caption || project.title}</p>
-              </div>
-              {gallery.length > 1 && (
-                <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-                  {gallery.map((g, i) => (
-                    <button
-                      key={i}
-                      onClick={() => setShot(i)}
-                      aria-label={`Show image ${i + 1}`}
-                      className={`h-16 w-20 shrink-0 overflow-hidden rounded-md border-2 transition ${i === shot ? "border-velvet-600" : "border-transparent opacity-70 hover:opacity-100"}`}
-                    >
-                      <img src={g.src} alt="" className="h-full w-full object-cover" />
-                    </button>
-                  ))}
+            {/* Media: videos, photos, documents, links */}
+            <div className="min-w-0 space-y-6">
+              {/* Videos */}
+              {project.videos?.map((v, i) => (
+                <figure key={i} className="m-0 overflow-hidden rounded-xl bg-ink p-2 shadow-lg">
+                  {v.src ? (
+                    <video controls preload="none" playsInline poster={v.poster} className="aspect-video w-full rounded-lg bg-black">
+                      <source src={v.src} type="video/mp4" />
+                    </video>
+                  ) : (
+                    <a href={v.href} target="_blank" rel="noreferrer" className="group relative block" aria-label={`Watch: ${v.caption}`}>
+                      <img src={v.poster} alt="" className="aspect-video w-full rounded-lg object-cover" />
+                      <span className="absolute inset-0 flex items-center justify-center">
+                        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-velvet-600/90 text-2xl text-white shadow-xl transition group-hover:scale-110">▶</span>
+                      </span>
+                    </a>
+                  )}
+                  <figcaption className="px-1 pb-1 pt-2 text-xs italic text-cream/85">{v.caption} {!v.src && <span aria-hidden>↗</span>}</figcaption>
+                </figure>
+              ))}
+
+              {/* Photos */}
+              <div>
+                <div className="overflow-hidden rounded-xl bg-white p-2 shadow-lg">
+                  <button type="button" className="block w-full" onClick={() => setLb({ items: gallery.map((g) => g.src), i: shot })} aria-label="Enlarge image">
+                    <motion.img
+                      key={gallery[shot].src}
+                      initial={{ opacity: 0.3 }}
+                      animate={{ opacity: 1 }}
+                      src={gallery[shot].src}
+                      alt={gallery[shot].caption}
+                      className="max-h-[70vh] w-full rounded-lg bg-cream object-contain"
+                    />
+                  </button>
+                  <p className="px-1 pt-2 text-xs italic text-ink/70">{gallery[shot].caption || project.title}</p>
                 </div>
+                {gallery.length > 1 && (
+                  <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                    {gallery.map((g, i) => (
+                      <button
+                        key={i}
+                        onClick={() => setShot(i)}
+                        aria-label={`Show image ${i + 1}`}
+                        className={`h-16 w-20 shrink-0 overflow-hidden rounded-md border-2 transition ${i === shot ? "border-velvet-600" : "border-transparent opacity-70 hover:opacity-100"}`}
+                      >
+                        <img src={g.src} alt="" className="h-full w-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Documents */}
+              {project.docs?.map((d) => (
+                <div key={d.title} className="rounded-xl border border-ink/20 bg-white p-3">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <h4 className="font-display text-sm font-bold">📄 {d.title}</h4>
+                    {d.href && <a href={d.href} target="_blank" rel="noreferrer" className="shrink-0 rounded-full border border-ink/40 px-2.5 py-1 text-xs hover:bg-ink hover:text-cream">Open original ↗</a>}
+                  </div>
+                  <div className="no-scrollbar flex snap-x snap-mandatory gap-2 overflow-x-auto">
+                    {d.pages.map((src, i) => (
+                      <button key={src} type="button" onClick={() => setLb({ items: d.pages, i })} className="relative h-44 shrink-0 snap-start overflow-hidden rounded border border-ink/15 bg-cream sm:h-52" aria-label={`Open page ${i + 1}`}>
+                        <img src={src} alt={`${d.title} page ${i + 1}`} loading="lazy" className="h-full w-auto" />
+                        <span className="absolute bottom-1 right-1 rounded bg-ink/80 px-1.5 text-[10px] text-cream">{i + 1}/{d.pages.length}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-1 text-[11px] text-ink/60">Tap a page to read it · first {d.pages.length} pages shown</p>
+                </div>
+              ))}
+
+              {/* External links */}
+              {project.links?.length > 0 && (
+                <ul className="flex flex-wrap gap-2">
+                  {project.links.map((l) => (
+                    <li key={l.href}><a href={l.href} target="_blank" rel="noreferrer" className="inline-block rounded-full border border-ink/40 px-3.5 py-1.5 text-sm transition hover:bg-ink hover:text-cream">{l.label} ↗</a></li>
+                  ))}
+                </ul>
               )}
             </div>
           </motion.div>
@@ -158,6 +217,18 @@ export default function ProjectDetail({ category, index, onClose, onGo }) {
           </button>
         </div>
       </motion.article>
+
+      {lb && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-2" onClick={(e) => { e.stopPropagation(); setLb(null); }} role="dialog" aria-label="Image viewer">
+          <img src={lb.items[lb.i]} alt="" className="max-h-full max-w-full object-contain" onClick={(e) => e.stopPropagation()} />
+          <button className="absolute right-3 top-3 h-11 w-11 rounded-full bg-white/90 text-xl" onClick={() => setLb(null)} aria-label="Close viewer">✕</button>
+          {lb.items.length > 1 && (<>
+            <button className="absolute left-3 top-1/2 h-12 w-12 -translate-y-1/2 rounded-full bg-white/90 text-2xl" onClick={(e) => { e.stopPropagation(); lbGo(-1); }} aria-label="Previous">‹</button>
+            <button className="absolute right-3 top-1/2 h-12 w-12 -translate-y-1/2 rounded-full bg-white/90 text-2xl" onClick={(e) => { e.stopPropagation(); lbGo(1); }} aria-label="Next">›</button>
+            <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-white/90 px-3 py-1 text-sm">{lb.i + 1} / {lb.items.length}</span>
+          </>)}
+        </div>
+      )}
     </motion.div>
   );
 }

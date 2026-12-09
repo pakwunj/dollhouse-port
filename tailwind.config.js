@@ -11,9 +11,9 @@ export default {
         gold: "#e8c27a",
       },
       fontFamily: {
-        display: ['"Playfair Display"', "Georgia", "serif"],
+        display: ['"Playfair Display"', '"Noto Serif Thai"', "Georgia", "serif"],
         script: ['"Pinyon Script"', "cursive"],
-        sans: ['"DM Sans"', "system-ui", "sans-serif"],
+        sans: ['"DM Sans"', '"Noto Sans Thai"', "system-ui", "sans-serif"],
       },
       keyframes: {
         pulseRing: { "0%": { transform: "scale(1)", opacity: ".7" }, "100%": { transform: "scale(2.2)", opacity: "0" } },
