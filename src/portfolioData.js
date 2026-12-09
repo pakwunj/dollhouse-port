@@ -195,13 +195,9 @@ export const PORTFOLIO_DATA = {
           ],
           results: [],
           gallery: [
-            { src: img("wb-flash"), caption: "The Flash" },
-            { src: img("wb-superman"), caption: "Superman premiere" },
-            { src: img("wb-work"), caption: "Media & hospitality set-ups" },
+            { src: img("wb-work"), caption: "Media & hospitality set-ups, premieres and local campaigns" },
+            { src: img("wb-screening"), caption: "Screenings and premieres — The Flash, Superman and more" },
             { src: img("wb-dub"), caption: "Dubbing session — The Boy and The Heron" },
-            { src: img("wb-local"), caption: "Local campaign & screening materials" },
-            { src: img("wb-screening"), caption: "Screenings and premieres" },
-            { src: img("wb-premiere"), caption: "Premiere events" },
           ],
           docs: [{ title: "Essay: The adaptation of Warner Bros. Thailand", pages: doc("wb-essay", 5), href: drive("1HjsLzPEedcy6yVkGPIJ9QmFtlmnQDOnH") }],
         },
@@ -224,6 +220,7 @@ export const PORTFOLIO_DATA = {
           results: [],
           gallery: [
             { src: img("bristol-photos"), caption: "Course & set" },
+            { src: img("bristol-course"), caption: "Filmmaking sessions" },
             { src: img("bristol-cert"), caption: "Certificate of Completion" },
           ],
           videos: [yt("kcn249xAANM", "The Best Love — watch on YouTube")],
@@ -245,7 +242,11 @@ export const PORTFOLIO_DATA = {
             "Gained valuable experience in strategic planning, data analysis, and teamwork while working under real-world competition constraints.",
           ],
           results: [{ value: "Top 24 / 427", label: "finalist teams, J-MAT Award #34" }],
-          gallery: [{ src: img("jmat-photos"), caption: "Finalist presentation, team calls & Hi-Herb packaging" }],
+          gallery: [
+            { src: img("jmat-photos"), caption: "Finalist presentation & team calls" },
+            { src: img("jmat-herb"), caption: "Hi-Herb packaging" },
+            { src: img("jmat-cert"), caption: "J-MAT Award #34 certificate" },
+          ],
           docs: [{ title: "The Dentiste Report (#33)", pages: doc("dentiste", 6), href: drive("1xY2EGAEa9iKp0OutDNFe5Fgwzbh21IGn") }],
           links: [{ label: "The Hi-Herb Report (#34) (Drive)", href: drive("1vLdbv33RD8oTKgD2OaCE-3bdxLDTmIe-") }],
         },
@@ -315,7 +316,10 @@ export const PORTFOLIO_DATA = {
             "Oversaw on-set styling and visual direction during the audition-day photoshoot to highlight each candidate's individuality and commercial positioning.",
           ],
           results: [],
-          gallery: [{ src: img("styling"), caption: "Styling for audition guide" }],
+          gallery: [
+            { src: img("styling"), caption: "Styling for audition guide" },
+            { src: img("styling2"), caption: "Outfit boards" },
+          ],
           links: [{ label: "Audition guide (Drive)", href: drive("1kiQ-irpcKdS-fdEHmlrUnhHV705uMC-h") }],
         },
         {
@@ -355,7 +359,10 @@ export const PORTFOLIO_DATA = {
             "Supported by concept development and strategic presentation materials.",
           ],
           results: [],
-          gallery: [{ src: img("cerais"), caption: "Executive summary & brand world" }],
+          gallery: [
+            { src: img("cerais"), caption: "Executive summary & brand world" },
+            { src: img("cerais-pot"), caption: "CERAÏS product" },
+          ],
           links: [{ label: "Full deck (Drive)", href: drive("1NKeRBE-za3ASTi9Tl2o_6o41tU4cXAiu") }],
         },
         {
@@ -700,7 +707,7 @@ export const PORTFOLIO_DATA = {
             "Participated in a cultural exchange program at Upper St. Clair High School in Pittsburgh, Pennsylvania, USA.",
           execution: ["Improved intercultural communication and gained first-hand experience of the American educational system."],
           results: [],
-          gallery: [{ src: img("global-photos"), caption: "Poland · China · USA" }],
+          gallery: [{ src: img("global-usa"), caption: "Thai-USA exchange — Pittsburgh" }],
         },
         {
           id: "lang-poland",
@@ -715,7 +722,7 @@ export const PORTFOLIO_DATA = {
           overview: "Represented Thailand in the 26th CIOFF. Performed traditional Thai dance and collaborated with international artists.",
           execution: ["Developed cultural diplomacy skills."],
           results: [],
-          gallery: [{ src: img("global-photos"), caption: "Poland · China · USA" }],
+          gallery: [{ src: img("global-poland"), caption: "CIOFF Festival, Poland" }],
         },
         {
           id: "lang-china",
@@ -730,7 +737,7 @@ export const PORTFOLIO_DATA = {
           overview: "Studied Chinese language and culture at the College of International Culture, South China Normal University.",
           execution: ["Strengthened cultural understanding and language skills."],
           results: [],
-          gallery: [{ src: img("global-photos"), caption: "Poland · China · USA" }],
+          gallery: [{ src: img("global-china"), caption: "Thai-Chinese exchange" }],
         },
         {
           id: "lang-england",
@@ -827,7 +834,10 @@ export const PORTFOLIO_DATA = {
             "Received Thailand's National Outstanding Youth Award from the Ministry of Education in recognition of excellence in arts, culture, and music as a member of the Chulada Choir of Chulalongkorn University Demonstration School.",
           execution: [],
           results: [],
-          gallery: [{ src: img("ach-children"), caption: "Award & choir" }],
+          gallery: [
+            { src: img("ach-children"), caption: "Award & choir" },
+            { src: img("ach-cert"), caption: "Award certificate" },
+          ],
         },
         {
           id: "ach-german",
