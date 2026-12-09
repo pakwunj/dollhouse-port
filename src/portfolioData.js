@@ -114,7 +114,7 @@ export const PORTFOLIO_DATA = {
     {
       id: "work",
       label: "Work Experience",
-      blurb: "Music, entertainment and film-distribution marketing — from brief to launch.",
+      blurb: "Music, entertainment and film-distribution marketing, plus a filmmaking course and marketing competitions.",
       hotspot: { top: "16%", left: "8%", width: "31%", height: "52%" },
       projects: [
         {
@@ -204,6 +204,50 @@ export const PORTFOLIO_DATA = {
             { src: img("wb-premiere"), caption: "Premiere events" },
           ],
           docs: [{ title: "Essay: The adaptation of Warner Bros. Thailand", pages: doc("wb-essay", 5), href: drive("1HjsLzPEedcy6yVkGPIJ9QmFtlmnQDOnH") }],
+        },
+        {
+          id: "lang-uwe",
+          title: "Filmmaking Course at UWE Bristol, UK",
+          client: "University of the West of England, Bristol",
+          role: "Director of the short film The Best Love",
+          timeline: "22 Jul – 2 Aug 2024",
+          year: "2024",
+          tag: "Study abroad",
+          cover: img("cov-bristol"),
+          summary: "Two-week Filmmaking Summer School — directed a short film with a crew of four and three cast.",
+          overview:
+            "Completed a two-week Filmmaking Summer School at the University of the West of England, Bristol. Directed a short film, The Best Love, as the final project, also taking on scriptwriting, costume and props design, and camera operation.",
+          execution: [
+            "Worked with a small crew of four and three cast.",
+            "Gained practical filmmaking experience through lectures and hands-on collaboration with international students, enhancing adaptability and teamwork in a multicultural production environment.",
+          ],
+          results: [],
+          gallery: [
+            { src: img("bristol-photos"), caption: "Course & set" },
+            { src: img("bristol-cert"), caption: "Certificate of Completion" },
+          ],
+          videos: [yt("kcn249xAANM", "The Best Love — watch on YouTube")],
+        },
+        {
+          id: "uni-jmat",
+          title: "Marketing Campaign Development — J-MAT #33 & #34",
+          client: "Marketing Association of Thailand (J-MAT) competition",
+          role: "Team member",
+          timeline: "2024 · 2025",
+          year: "2025",
+          tag: "Competition",
+          cover: img("cov-jmat"),
+          summary: "Top 24 finalist teams out of 427 entries in J-MAT Award #34.",
+          overview:
+            "Developed a marketing plan for Dentiste (2024) and Hi-Herb (2025), incorporating SWOT analysis, market segmentation, and brand positioning.",
+          execution: [
+            "Created key messages and visuals, along with a structured 1-year and 3-year roadmap to support both immediate goals and long-term brand growth.",
+            "Gained valuable experience in strategic planning, data analysis, and teamwork while working under real-world competition constraints.",
+          ],
+          results: [{ value: "Top 24 / 427", label: "finalist teams, J-MAT Award #34" }],
+          gallery: [{ src: img("jmat-photos"), caption: "Finalist presentation, team calls & Hi-Herb packaging" }],
+          docs: [{ title: "The Dentiste Report (#33)", pages: doc("dentiste", 6), href: drive("1xY2EGAEa9iKp0OutDNFe5Fgwzbh21IGn") }],
+          links: [{ label: "The Hi-Herb Report (#34) (Drive)", href: drive("1vLdbv33RD8oTKgD2OaCE-3bdxLDTmIe-") }],
         },
       ],
     },
@@ -455,27 +499,6 @@ export const PORTFOLIO_DATA = {
           gallery: [{ src: img("journal"), caption: "Journal pages" }],
           docs: [{ title: "Journal book", pages: doc("journal", 6), href: drive("1925WXSpGohUx2GPv2WaiYZMDMFvNpsa2") }],
         },
-        {
-          id: "uni-jmat",
-          title: "Marketing Campaign Development — J-MAT #33 & #34",
-          client: "Marketing Association of Thailand (J-MAT) competition",
-          role: "Team member",
-          timeline: "2024 · 2025",
-          year: "2025",
-          tag: "Competition",
-          cover: img("cov-jmat"),
-          summary: "Top 24 finalist teams out of 427 entries in J-MAT Award #34.",
-          overview:
-            "Developed a marketing plan for Dentiste (2024) and Hi-Herb (2025), incorporating SWOT analysis, market segmentation, and brand positioning.",
-          execution: [
-            "Created key messages and visuals, along with a structured 1-year and 3-year roadmap to support both immediate goals and long-term brand growth.",
-            "Gained valuable experience in strategic planning, data analysis, and teamwork while working under real-world competition constraints.",
-          ],
-          results: [{ value: "Top 24 / 427", label: "finalist teams, J-MAT Award #34" }],
-          gallery: [{ src: img("jmat-photos"), caption: "Finalist presentation, team calls & Hi-Herb packaging" }],
-          docs: [{ title: "The Dentiste Report (#33)", pages: doc("dentiste", 6), href: drive("1xY2EGAEa9iKp0OutDNFe5Fgwzbh21IGn") }],
-          links: [{ label: "The Hi-Herb Report (#34) (Drive)", href: drive("1vLdbv33RD8oTKgD2OaCE-3bdxLDTmIe-") }],
-        },
       ],
     },
 
@@ -660,32 +683,9 @@ export const PORTFOLIO_DATA = {
     {
       id: "language",
       label: "Language & Global Experience",
-      blurb: "Exchanges, festivals, courses and four languages.",
+      blurb: "Exchanges, festivals, language courses and four languages.",
       hotspot: { top: "80%", left: "28%", width: "44%", height: "15%" },
       projects: [
-        {
-          id: "lang-uwe",
-          title: "Filmmaking Course at UWE Bristol, UK",
-          client: "University of the West of England, Bristol",
-          role: "Director of the short film The Best Love",
-          timeline: "22 Jul – 2 Aug 2024",
-          year: "2024",
-          tag: "Study abroad",
-          cover: img("cov-bristol"),
-          summary: "Two-week Filmmaking Summer School — directed a short film with a crew of four and three cast.",
-          overview:
-            "Completed a two-week Filmmaking Summer School at the University of the West of England, Bristol. Directed a short film, The Best Love, as the final project, also taking on scriptwriting, costume and props design, and camera operation.",
-          execution: [
-            "Worked with a small crew of four and three cast.",
-            "Gained practical filmmaking experience through lectures and hands-on collaboration with international students, enhancing adaptability and teamwork in a multicultural production environment.",
-          ],
-          results: [],
-          gallery: [
-            { src: img("bristol-photos"), caption: "Course & set" },
-            { src: img("bristol-cert"), caption: "Certificate of Completion" },
-          ],
-          videos: [yt("kcn249xAANM", "The Best Love — watch on YouTube")],
-        },
         {
           id: "lang-usa",
           title: "Thai-USA Cultural Exchange Program",
