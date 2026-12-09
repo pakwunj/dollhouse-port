@@ -1,40 +1,42 @@
-# Kwun's Dollhouse — Interactive Portfolio
+# Portfolio of Wonders — interactive theatre portfolio
 
-A one-page interactive portfolio built as a Sylvanian-style dollhouse. Click the
-house on the landing scene to zoom into a cutaway interior with four rooms,
-each holding an interactive object:
+A one-page interactive portfolio told as a stage show.
 
-- **Study** — the notebook opens a paged journal (experience, projects, education, languages).
-- **Living room** — the vase opens a bouquet builder; the record player opens an Apple Music embed.
-- **Kitchen** — the fridge opens a 4-cut photo booth (camera or upload, frame colours, stickers, PNG download).
-- **Porch** — the mailbox opens a contact postcard with copy-to-clipboard buttons.
+1. **Curtain** — full-screen velvet curtain with a title card. Click anywhere (or press Enter) and it parts.
+2. **Main stage** — a stage illustration with 5 numbered hotspots (the portfolio categories) and a doll that opens *About me & Skills*.
+3. **Category index** — editorial split layout: draggable floating polaroids on the left, numbered index list + category nav on the right.
+4. **Project detail** — light-box card with role, timeline, overview, execution, key results, image gallery, prev/next (← → keys) and *Back to category* (Esc).
 
-## Stack
+Stack: Vite + React + Tailwind CSS + Framer Motion. Works with mouse, touch (iPad) and keyboard.
 
-Vite + React + Tailwind CSS + [lucide-react](https://lucide.dev/) icons. No
-backend — everything (photo booth, bouquet SVG export) runs client-side with
-the Canvas/File APIs.
-
-## Development
+## Run
 
 ```bash
 npm install
-npm run dev      # start the dev server
-npm run build    # production build to dist/
-npm run preview  # preview the production build
+npm run dev      # dev server
+npm run build    # production build → dist/
+npm run preview  # preview the build
 ```
 
-## Swapping in real artwork
+## Put in your own content — edit `src/portfolioData.js` only
 
-Every clickable object lives inside a `<Hotspot>` in `src/DollhousePortfolio.jsx`,
-each with a comment naming what to replace:
+Everything (text, images, project lists, hotspot positions) lives in the
+`PORTFOLIO_DATA` object at the top of that file, with comments explaining each field.
 
-```jsx
-<Hotspot top="52%" left="42%" width="24%" label="Open my journal" onClick={...}>
-  <NotebookArt />   {/* swap for <img src="/notebook.png" alt="" className="w-full" /> */}
-</Hotspot>
-```
+- **Add / remove a project:** copy or delete a `{ ... }` block in a category's `projects` array (keep `id` unique).
+- **Images:** drop files in `public/images/` and reference them as `"/images/photo.jpg"`. Any `null` image gets an auto-generated placeholder.
+- **Your stage artwork:** set `site.stageArt` (6:7 portrait works best). Move each clickable zone with the category's `hotspot` (`top/left/width/height` in %). Set `site.debugHotspots: true` to see the boxes while tuning.
+- **Your doll:** set `site.dollArt` (transparent PNG) and position with `site.dollHotspot`.
+- **Colours / fonts:** `tailwind.config.js` (`velvet`, `blush`, `cream`, `ink`, `gold`).
 
-Positions are percentages of the parent room, so a PNG cut-out lands in the
-same spot at any screen size. Replace `NotebookArt`, `VaseArt`, `FridgeArt`,
-`MailboxArt`, and `KwunFigure` with your own artwork the same way.
+## Code map
+
+| File | Role |
+| --- | --- |
+| `src/App.jsx` | Scene controller (curtain → stage → category, plus overlays) |
+| `src/scenes/Curtains.jsx` | Curtain + valance, opening animation |
+| `src/scenes/Stage.jsx` | Stage hub, hotspots, tooltips, legend |
+| `src/scenes/CategoryIndex.jsx` | Polaroids + numbered index + category nav |
+| `src/scenes/ProjectDetail.jsx` | Project light-box |
+| `src/scenes/AboutModal.jsx` | About me & skills |
+| `src/components/StageArt.jsx`, `Doll.jsx` | Placeholder artwork (SVG) |
