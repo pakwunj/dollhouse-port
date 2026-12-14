@@ -19,6 +19,8 @@ const VELVET = "#a3223f";
 const rad = THREE.MathUtils.degToRad;
 const polar = (deg, r, y = 0) => [r * Math.sin(rad(deg)), y, r * Math.cos(rad(deg))];
 export { polar };
+// the outer wall, so pins on the far side of the stage hide behind it
+export const wallOcc = { current: null };
 
 function Floor() {
   const tex = useCanvasTexture(2048, 2048, (ctx, w, h) => {
@@ -130,26 +132,25 @@ function ArcLine({ r, y, tube = 0.06, color = GOLD, metal = 0.85, start = A0, le
   );
 }
 
-function Flutes() {
+/* the same red velvet as the opening curtain: deep pleats side by side */
+function Pleats() {
   const ref = useRef();
-  const count = 100;
+  const count = 150;
   useLayoutEffect(() => {
     const m = new THREE.Matrix4();
     const q = new THREE.Quaternion();
-    const e = new THREE.Euler();
     for (let i = 0; i < count; i++) {
       const th = A0 + (AL * (i + 0.5)) / count;
-      e.set(0, th, 0);
-      q.setFromEuler(e);
-      m.compose(new THREE.Vector3((R - 0.04) * Math.sin(th), 2.75, (R - 0.04) * Math.cos(th)), q, new THREE.Vector3(1, 1, 1));
+      q.setFromEuler(new THREE.Euler(0, th, 0));
+      m.compose(new THREE.Vector3((R - 0.06) * Math.sin(th), H / 2 - 0.1, (R - 0.06) * Math.cos(th)), q, new THREE.Vector3(1, 1, 0.75));
       ref.current.setMatrixAt(i, m);
     }
     ref.current.instanceMatrix.needsUpdate = true;
   }, []);
   return (
     <instancedMesh ref={ref} args={[null, null, count]} castShadow receiveShadow>
-      <boxGeometry args={[0.14, 3.3, 0.08]} />
-      <meshStandardMaterial color="#f0d0ca" roughness={0.7} />
+      <cylinderGeometry args={[(AL * R) / count / 2 + 0.012, (AL * R) / count / 2 + 0.012, H - 0.2, 14]} />
+      <meshStandardMaterial color="#b02744" roughness={0.88} />
     </instancedMesh>
   );
 }
@@ -218,7 +219,7 @@ function Drape({ theta, flip = 1 }) {
   return (
     <group position={[x, (H - 0.5) / 2, z]} rotation={[0, theta + Math.PI, 0]}>
       <mesh geometry={geo} castShadow receiveShadow>
-        <meshStandardMaterial color={VELVET} roughness={0.85} side={THREE.DoubleSide} />
+        <meshStandardMaterial color="#c0304e" roughness={0.85} side={THREE.DoubleSide} />
       </mesh>
       <mesh position={[flip * 0.55, -0.5, 0.18]} rotation={[0, 0, 0]}>
         <torusGeometry args={[0.12, 0.03, 8, 20]} />
@@ -256,45 +257,25 @@ function Pelmet() {
 function Backdrop() {
   return (
     <group>
-      {/* wall shell: inner rose face, outer face, top cap, end caps */}
-      <mesh receiveShadow>
+      {/* wall shell (floor → pelmet): deep-red back, outer face, top cap, end caps */}
+      <mesh position={[0, H / 2, 0]} receiveShadow>
         <cylinderGeometry args={[R, R, H, 128, 1, true, A0, AL]} />
-        <meshStandardMaterial color={ROSE} roughness={0.85} side={THREE.BackSide} />
+        <meshStandardMaterial color="#5e0f22" roughness={0.9} side={THREE.BackSide} />
       </mesh>
-      <mesh castShadow>
+      <mesh position={[0, H / 2, 0]} castShadow ref={(m) => (wallOcc.current = m)}>
         <cylinderGeometry args={[R + 0.32, R + 0.32, H, 128, 1, true, A0, AL]} />
-        <meshStandardMaterial color="#cfa099" roughness={0.9} />
+        <meshStandardMaterial color="#4d0c1c" roughness={0.9} />
       </mesh>
-      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, H / 2, 0]} castShadow>
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, H, 0]} castShadow>
         <ringGeometry args={[R, R + 0.32, 128, 1, Math.PI / 2 - A0 - AL, AL]} />
-        <meshStandardMaterial color={CREAM} roughness={0.8} side={THREE.DoubleSide} />
+        <meshStandardMaterial color="#4d0c1c" roughness={0.8} side={THREE.DoubleSide} />
       </mesh>
       {[A0, A0 + AL].map((th) => {
         const [x, , z] = polar((th * 180) / Math.PI, R + 0.16);
-        return <Box key={th} p={[x, 0, z]} s={[0.02, H, 0.32]} rot={[0, th, 0]} c={CREAM} />;
+        return <Box key={th} p={[x, H / 2, z]} s={[0.02, H, 0.32]} rot={[0, th, 0]} c="#4d0c1c" />;
       })}
-      {/* wainscot + trims */}
-      <mesh position={[0, 0.55, 0]}>
-        <cylinderGeometry args={[R - 0.02, R - 0.02, 1.1, 128, 1, true, A0, AL]} />
-        <meshStandardMaterial color={CREAM} roughness={0.7} side={THREE.BackSide} />
-      </mesh>
-      <ArcLine r={R - 0.03} y={1.12} tube={0.045} />
-      <ArcLine r={R - 0.03} y={0.08} tube={0.05} color={CREAM} metal={0} />
-      <ArcLine r={R - 0.05} y={H - 0.55} tube={0.05} />
-      <Flutes />
-
-      {/* dusk arch windows + oculus above the centre */}
-      <ArchWindow theta={rad(188)} y={0.9} w={1.5} h={3.0} />
-      <group position={polar(225, R - 0.07, 4.25)} rotation={[0, rad(225) + Math.PI, 0]}>
-        <mesh>
-          <circleGeometry args={[0.5, 48]} />
-          <meshBasicMaterial color="#ffe9c9" toneMapped={false} />
-        </mesh>
-        <mesh>
-          <torusGeometry args={[0.55, 0.05, 12, 48]} />
-          <meshStandardMaterial color={GOLD} metalness={0.9} roughness={0.28} />
-        </mesh>
-      </group>
+      <ArcLine r={R - 0.03} y={0.08} tube={0.05} />
+      <Pleats />
 
       <Drape theta={A0 + rad(7)} flip={1} />
       <Drape theta={A0 + AL - rad(7)} flip={-1} />

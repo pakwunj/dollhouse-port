@@ -1,9 +1,9 @@
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, Environment, Lightformer, Html } from "@react-three/drei";
 import { EffectComposer, N8AO } from "@react-three/postprocessing";
-import Stage, { Rig as Rigging, polar, R } from "./Stage.jsx";
+import Stage, { Rig as Rigging, polar, R, wallOcc } from "./Stage.jsx";
 import Doll3D from "./Doll3D.jsx";
 import { useCanvasTexture } from "./helpers.jsx";
 import { WorkZone, UniversityZone, CreativeZone, LanguageZone, AchievementsZone } from "./zones.jsx";
@@ -82,7 +82,17 @@ function Glow({ at, size, hot }) {
 function Zone({ id, idx, label, ui, children }) {
   const z = ZONES[id];
   const lift = useRef();
+  const grp = useRef();
+  const [pin, setPin] = useState(z.pin);
   const hot = ui.hover === id || ui.active === id;
+  // put the pin right above the furniture set (measured, so it always sits on the right spot)
+  useLayoutEffect(() => {
+    if (id === "about" || !grp.current) return;
+    grp.current.updateWorldMatrix(true, true);
+    const bb = new THREE.Box3().setFromObject(lift.current);
+    const top = new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.max.y + 0.35, (bb.min.z + bb.max.z) / 2);
+    setPin(grp.current.worldToLocal(top).toArray());
+  }, [id]);
   useFrame(({ clock }, dt) => {
     const want = ui.hover === id ? 0.07 + Math.sin(clock.elapsedTime * 8) * 0.012 : 0;
     lift.current.position.y += (want - lift.current.position.y) * Math.min(1, dt * 10);
@@ -102,7 +112,7 @@ function Zone({ id, idx, label, ui, children }) {
     ui.select(id);
   };
   return (
-    <group position={originOf(z)} rotation={[0, yawOf(z), 0]}>
+    <group ref={grp} position={originOf(z)} rotation={[0, yawOf(z), 0]}>
       <Glow at={z.glow[0]} size={z.glow[1]} hot={hot} />
       <group onPointerOver={over} onPointerOut={out} onClick={click}>
         <group ref={lift}>{children}</group>
@@ -111,7 +121,7 @@ function Zone({ id, idx, label, ui, children }) {
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
       </group>
-      <Html position={z.pin} center zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
+      <Html position={pin} center occlude={id === "about" ? undefined : [wallOcc]} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
         <button
           className={`pin ${hot ? "hot" : ""}`}
           style={{ pointerEvents: "auto" }}
