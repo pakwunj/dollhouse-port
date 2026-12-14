@@ -56,7 +56,7 @@ function EdgeNumber({ value, side }) {
 export default function App() {
   const D = PORTFOLIO_DATA;
   const cats = D.categories;
-  const [view, setView] = useState("home"); // home | cat | stage
+  const [view, setView] = useState("stage"); // opens straight onto the 3D stage (home/cat index views are no longer reachable)
   const [catId, setCatId] = useState(null); // category shown in the "cat" view
   const [aboutOpen, setAboutOpen] = useState(false);
   const [shut, setShut] = useState(true); // curtain closed?
@@ -167,7 +167,6 @@ export default function App() {
       </motion.div>
 
       <nav className="menu" aria-label="Portfolio sections">
-        <button className="back" onClick={toHome}>← index</button>
         {LAYOUT.menu.map((m) => (
           <button
             key={m.id}
