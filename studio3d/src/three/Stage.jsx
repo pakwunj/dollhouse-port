@@ -25,7 +25,7 @@ export const wallOcc = { current: null };
 function Floor() {
   const tex = useCanvasTexture(2048, 2048, (ctx, w, h) => {
     const rnd = seeded(5);
-    const tones = ["#efd9b4", "#e9d0a6", "#f3e1c1", "#e4cb9c", "#ecd4ab"];
+    const tones = ["#9b6b49", "#91623f", "#a47552", "#885a39", "#98694a"];
     const n = 30;
     const pw = w / n;
     for (let i = 0; i < n; i++) {
@@ -34,7 +34,7 @@ function Floor() {
         const len = h * (0.22 + rnd() * 0.4);
         ctx.fillStyle = tones[Math.floor(rnd() * tones.length)];
         ctx.fillRect(i * pw, y, pw, len);
-        ctx.strokeStyle = "rgba(120,80,40,.07)";
+        ctx.strokeStyle = "rgba(40,20,10,.10)";
         for (let g = 0; g < 5; g++) {
           const gx = i * pw + 6 + rnd() * (pw - 12);
           ctx.beginPath();
@@ -42,34 +42,13 @@ function Floor() {
           ctx.lineTo(gx + (rnd() - 0.5) * 8, y + len);
           ctx.stroke();
         }
-        ctx.fillStyle = "rgba(90,60,30,.26)";
+        ctx.fillStyle = "rgba(30,15,8,.40)";
         ctx.fillRect(i * pw, y, pw, 2);
         y += len;
       }
-      ctx.fillStyle = "rgba(90,60,30,.2)";
+      ctx.fillStyle = "rgba(30,15,8,.32)";
       ctx.fillRect(i * pw, 0, 2, h);
     }
-    const c = w / 2;
-    // gold inlay rings + a star under the singer
-    ctx.strokeStyle = "#d9a93f";
-    [[0.93, 8], [0.9, 3], [0.62, 3]].forEach(([r, lw]) => {
-      ctx.lineWidth = lw;
-      ctx.beginPath();
-      ctx.arc(c, c, r * c, 0, 7);
-      ctx.stroke();
-    });
-    ctx.fillStyle = "rgba(160,60,80,.22)";
-    ctx.beginPath();
-    for (let i = 0; i < 32; i++) {
-      const a = (i / 32) * Math.PI * 2 - Math.PI / 2;
-      const r = (i % 2 ? 0.2 : 0.5) * c;
-      ctx.lineTo(c + Math.cos(a) * r, c + Math.sin(a) * r);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = "#d9a93f";
-    ctx.lineWidth = 3;
-    ctx.stroke();
   }, []);
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]} receiveShadow>
@@ -79,40 +58,35 @@ function Floor() {
   );
 }
 
-function Footlights() {
-  const bulbs = useMemo(() => Array.from({ length: 34 }, (_, i) => rad(-70 + (i * 215) / 33)), []);
+/* a cream "cutaway" slab under a walnut floor, like a miniature architectural model */
+function Rug() {
+  const tex = useCanvasTexture(512, 512, (ctx, w, h) => {
+    const c = w / 2;
+    ctx.fillStyle = "#efe6d3";
+    ctx.beginPath(); ctx.arc(c, c, c, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#a3223f"; ctx.lineWidth = 9;
+    ctx.beginPath(); ctx.arc(c, c, c * 0.9, 0, 7); ctx.stroke();
+    ctx.strokeStyle = "#d8cbb0"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(c, c, c * 0.8, 0, 7); ctx.stroke();
+    ctx.strokeStyle = "rgba(120,100,70,.08)";
+    for (let i = 0; i < 90; i++) { ctx.beginPath(); ctx.moveTo(0, i * 6); ctx.lineTo(w, i * 6); ctx.stroke(); }
+  }, []);
   return (
-    <group>
-      {bulbs.map((th, i) => {
-        const [x, , z] = polar((th * 180) / Math.PI, R + 0.12, 0.07);
-        return (
-          <mesh key={i} position={[x, 0.07, z]}>
-            <sphereGeometry args={[0.07, 12, 10]} />
-            <meshBasicMaterial color="#ffe2a0" toneMapped={false} />
-          </mesh>
-        );
-      })}
-    </group>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.29, 0.008, 2.08]} receiveShadow>
+      <circleGeometry args={[1.9, 64]} />
+      <meshStandardMaterial map={tex} roughness={1} transparent />
+    </mesh>
   );
 }
 
 function Base() {
   return (
     <group>
-      <Footlights />
-      <Cyl p={[0, -0.26, 0]} r={R + 0.3} h={0.52} c="#18171c" rough={0.3} metal={0.25} seg={128} />
-      <mesh position={[0, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} castShadow>
-        <torusGeometry args={[R + 0.3, 0.045, 12, 128]} />
-        <meshStandardMaterial color={GOLD} metalness={0.9} roughness={0.25} />
-      </mesh>
-      {/* glowing neon band round the riser */}
-      <mesh position={[0, -0.2, 0]}>
-        <cylinderGeometry args={[R + 0.32, R + 0.32, 0.06, 128, 1, true]} />
-        <meshBasicMaterial color="#ff6f9c" toneMapped={false} />
-      </mesh>
-      {/* second tier step */}
-      <Cyl p={[0, -0.58, 0]} r={R + 0.8} h={0.1} c="#0f0e12" rough={0.4} seg={128} />
+      <Cyl p={[0, -0.22, 0]} r={R + 0.3} h={0.44} c="#e8d9bd" rough={0.95} seg={128} />
+      <Cyl p={[0, -0.03, 0]} r={R + 0.305} h={0.05} c="#6e4a33" rough={0.7} seg={128} />
+      <Cyl p={[0, -0.5, 0]} r={R + 0.3} h={0.12} c="#2b2b30" rough={0.6} seg={128} />
       <Floor />
+      <Rug />
     </group>
   );
 }
@@ -274,7 +248,7 @@ function Backdrop() {
         const [x, , z] = polar((th * 180) / Math.PI, R + 0.16);
         return <Box key={th} p={[x, H / 2, z]} s={[0.02, H, 0.32]} rot={[0, th, 0]} c="#4d0c1c" />;
       })}
-      <ArcLine r={R - 0.03} y={0.08} tube={0.05} />
+      <ArcLine r={R - 0.03} y={0.08} tube={0.05} color="#e8d9bd" metal={0} />
       <Pleats />
 
       <Drape theta={A0 + rad(7)} flip={1} />

@@ -29,7 +29,7 @@ export const ZONES = {
   creative: { theta: 225, mode: "wall", ...WALL, dist: 19 },
   language: { theta: 188, mode: "free", R: 3.3, ...FREE, dist: 18 },
   achievements: { theta: 150, mode: "wall", ...WALL, dist: 19 },
-  about: { theta: 8, mode: "center", R: 2.1, pin: [0, 3.6, 0], hit: [[0, 1.3, 0], [2.8, 2.8, 2.8]], glow: [[0, 0.03, 0], [4.0, 4.0]], look: [0, 1.2, 0], dist: 14 },
+  about: { theta: 8, mode: "center", R: 2.1, pin: [0, 4.1, 0], hit: [[0, 1.3, 0], [2.8, 2.8, 2.8]], glow: [[0, 0.03, 0], [4.0, 4.0]], look: [0, 1.2, 0], dist: 14 },
 };
 const originOf = (z) => (z.mode === "wall" || z.mode === "left" ? polar(z.theta, WALL_R) : polar(z.theta, z.R || 0));
 const yawOf = (z) => (z.mode === "center" ? rad(30) : rad(z.theta) + Math.PI); // the singer faces the audience
@@ -217,7 +217,7 @@ function Diorama({ ui, labels }) {
         </Zone>
       ))}
       <Zone id="about" idx="00" label="About me & skills" ui={ui}>
-        <Doll3D position={[0, 0, 0]} hot={ui.hover === "about" || ui.active === "about"} />
+        <Doll3D position={[0, 0, 0]} scale={[1.35, 1.7, 1.35]} hot={ui.hover === "about" || ui.active === "about"} />
       </Zone>
       <Rigging aims={aims} />
     </group>
