@@ -159,8 +159,6 @@ export default function App() {
         />
       )}
       {stageOn && <>
-      <EdgeNumber value={pad(idx)} side="left" />
-      <EdgeNumber value={`/${pad(total)}`} side="right" />
 
       <motion.div className="canvas-wrap" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2 }}>
         <Scene ui={ui} shift={shift} labels={labels} />
