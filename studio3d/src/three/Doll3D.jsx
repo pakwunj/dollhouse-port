@@ -29,6 +29,13 @@ export default function Doll3D({ position = [0, 0, 0], hot }) {
       </mesh>
       <Cyl p={[0, 0.04, 0]} r={1.5} h={0.08} c="#7d1630" rough={0.9} />
 
+      {/* microphone stand */}
+      <group position={[0.62, 0.18, 0.42]} rotation={[0, -0.5, 0]}>
+        <Cyl p={[0, 0.02, 0]} r={0.22} h={0.04} c="#202126" metal={0.5} rough={0.3} />
+        <Cyl p={[0, 0.85, 0]} r={0.016} h={1.7} c="#2b2d33" metal={0.7} rough={0.3} seg={10} />
+        <Cyl p={[-0.1, 1.72, 0]} r={0.014} h={0.28} c="#2b2d33" metal={0.7} rot={[0, 0, 1.2]} seg={10} />
+        <Ball p={[-0.24, 1.78, 0]} r={0.065} c="#9aa0aa" metal={0.8} rough={0.25} />
+      </group>
       <group ref={root} scale={1.15}>
         {/* shoes + legs */}
         {[-1, 1].map((s) => (

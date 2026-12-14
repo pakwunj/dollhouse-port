@@ -3,6 +3,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { PORTFOLIO_DATA } from "@data";
 import Scene from "./three/Scene.jsx";
 import Panel from "./ui/Panel.jsx";
+import Curtain from "./ui/Curtain.jsx";
+import Index from "./ui/Index.jsx";
+import { coverOf, galleryOf } from "./lib/images.js";
 
 /* ============================================================================
    Content comes from ../src/portfolioData.js  (PORTFOLIO_DATA — edit that file).
@@ -53,7 +56,12 @@ function EdgeNumber({ value, side }) {
 export default function App() {
   const D = PORTFOLIO_DATA;
   const cats = D.categories;
-  const [active, setActive] = useState(null); // category id | "about" | null
+  const [view, setView] = useState("home"); // home | cat | stage
+  const [catId, setCatId] = useState(null); // category shown in the "cat" view
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [shut, setShut] = useState(true); // curtain closed?
+  const [intro, setIntro] = useState(true); // first-time title card
+  const [active, setActive] = useState(null); // (stage view) category id | "about" | null
   const [hover, setHover] = useState(null);
   const [project, setProject] = useState(null); // index inside the active category
   const [size, setSize] = useState({ w: window.innerWidth, h: window.innerHeight });
@@ -86,6 +94,15 @@ export default function App() {
     setProject(null);
     setActive(id);
   };
+  // close the curtain, swap the view behind it, open again
+  const go = (fn) => {
+    setShut(true);
+    setTimeout(() => { fn(); setShut(false); }, 900);
+  };
+  const enter = () => { setIntro(false); setShut(false); };
+  const toHome = () => go(() => { setView("home"); setCatId(null); setProject(null); setActive(null); setAboutOpen(false); });
+  const toCat = (id) => go(() => { setCatId(id); setProject(null); setView("cat"); });
+  const toStage = () => go(() => { setActive(null); setProject(null); setAboutOpen(false); setView("stage"); });
   const close = () => {
     setProject(null);
     setActive(null);
@@ -99,10 +116,49 @@ export default function App() {
   const idx = focusId && focusId !== "about" ? cats.findIndex((c) => c.id === focusId) + 1 : 0;
   const total = cats.length;
 
-  const cat = cats.find((c) => c.id === active);
+  const cat = cats.find((c) => c.id === (view === "stage" ? active : catId));
+  const home = view !== "stage";
+  const D_ = D.about;
+  const intro_ = { title: D.site.ownerName.toLowerCase(), line1: D.site.tagline, line2: "This is my portfolio." };
+  const contact = [
+    { label: "Email", href: D_.links.find((l) => l.href.startsWith("mailto"))?.href },
+    { label: "Instagram", href: LAYOUT.socials[1].href },
+    { label: "Linkedin", href: LAYOUT.socials[0].href },
+  ];
+  const short = { work: "work.", university: "uni.", creative: "creative.", language: "global.", achievements: "awards." };
+  const homeItems = cats.map((c, i) => ({
+    id: c.id, n: i + 1, title: c.label, sub: `${c.projects.length} ${c.projects.length === 1 ? "project" : "projects"}`,
+    images: c.projects.slice(0, 2).map(coverOf),
+  }));
+  const catItems = cat ? cat.projects.map((p, i) => ({
+    id: p.id, n: i + 1, title: p.title, sub: `${p.tag || ""} / ${p.year || ""}`,
+    images: [coverOf(p)],
+  })) : [];
+  const topNav = (
+    <>
+      {view === "cat" && <button onClick={toHome}>← Index</button>}
+      <button onClick={toStage}>3D Stage</button>
+      <button onClick={() => setAboutOpen(true)}>About</button>
+    </>
+  );
 
+  const stageOn = view === "stage";
   return (
     <div className="app">
+      {home && (
+        <Index
+          key={view + catId}
+          name={view === "cat" ? short[catId] : "kwun."}
+          items={view === "cat" ? catItems : homeItems}
+          onOpen={(id) => (view === "cat" ? setProject(cat.projects.findIndex((p) => p.id === id)) : toCat(id))}
+          intro={view === "cat" ? { title: cat.label, line1: cat.blurb, line2: "" } : intro_}
+          blurb={D_.quote}
+          contact={contact}
+          nav={topNav}
+          listTitle="Portfolio index"
+        />
+      )}
+      {stageOn && <>
       <EdgeNumber value={pad(idx)} side="left" />
       <EdgeNumber value={`/${pad(total)}`} side="right" />
 
@@ -111,6 +167,7 @@ export default function App() {
       </motion.div>
 
       <nav className="menu" aria-label="Portfolio sections">
+        <button className="back" onClick={toHome}>← index</button>
         {LAYOUT.menu.map((m) => (
           <button
             key={m.id}
@@ -140,8 +197,26 @@ export default function App() {
         <em>© {new Date().getFullYear()} {D.site.ownerName}. All rights reserved.</em>
       </div>
 
+      </>}
+
       <AnimatePresence>
-        {active && (
+        {home && (project != null || aboutOpen) && (
+          <Panel
+            key="hpanel"
+            data={D}
+            cat={aboutOpen ? null : cat}
+            about={aboutOpen}
+            catIndex={cat ? cats.indexOf(cat) + 1 : 0}
+            total={total}
+            project={aboutOpen ? null : project}
+            setProject={setProject}
+            onClose={() => { setProject(null); setAboutOpen(false); }}
+            width={Math.min(760, size.w * 0.92)}
+            mobile={mobile}
+            menuLabel={cat ? cat.label : ""}
+          />
+        )}
+        {stageOn && active && (
           <Panel
             key="panel"
             data={D}
@@ -158,6 +233,7 @@ export default function App() {
           />
         )}
       </AnimatePresence>
+      <Curtain closed={shut} intro={intro} site={D.site} onEnter={enter} />
     </div>
   );
 }

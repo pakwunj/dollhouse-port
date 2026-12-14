@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RoundedBox, useTexture } from "@react-three/drei";
 
@@ -122,4 +122,15 @@ export function Beam({ from, to, radius = 0.8, opacity = 0.13, color = "#fff2d0"
       <meshBasicMaterial color={color} alphaMap={grad} transparent opacity={opacity} depthWrite={false} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} toneMapped={false} />
     </mesh>
   );
+}
+
+// a group that points its +Z axis at a world position (stage lights, cameras)
+export function LookAt({ at, p, children }) {
+  const ref = useRef();
+  useLayoutEffect(() => {
+    ref.current.parent.updateWorldMatrix(true, false);
+    ref.current.updateWorldMatrix(true, false);
+    ref.current.lookAt(new THREE.Vector3(...at));
+  }, [at]);
+  return <group ref={ref} position={p}>{children}</group>;
 }
